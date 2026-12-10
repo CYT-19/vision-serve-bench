@@ -18,12 +18,19 @@ class SmallCNN(nn.Module):
         x = self.flatten(x)
         x = self.fc(x)
         return x
-    
+
 
 
 if __name__ == "__main__":
     model = SmallCNN()
     x = torch.randn(64, 3, 32, 32)
-    out = model(x)                              # 呼叫 model(x)，PyTorch 會自動執行 forward
-    print(model)
-    print(out.shape)
+    labels = torch.randint(0, 10, (64,))
+    loss_fn = nn.CrossEntropyLoss()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    for i in range(300):
+        optimizer.zero_grad()
+        out = model(x)
+        loss = loss_fn(out, labels)
+        loss.backward()
+        optimizer.step()
+        print(i, loss.item())
